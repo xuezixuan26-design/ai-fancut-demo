@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IDOL Punk Transition</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #090708;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      font-family: "Archivo Black", "Arial Black", sans-serif;
+    }
+    #idol-punk-transition {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      isolation: isolate;
+      background-color: #090708;
+      color: #f3eef0;
+    }
+    .scene-content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 140px 72px;
+    }
+    .depth {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(157, 16, 40, 0.26) 0%, rgba(33, 8, 13, 0.2) 23%, rgba(9, 7, 8, 0) 58%),
+        #090708;
+      opacity: 0;
+    }
+    .blade {
+      position: absolute;
+      z-index: 2;
+      left: -15%;
+      width: 130%;
+      height: 25%;
+      background-color: #21080d;
+      border: 1px solid rgba(157, 16, 40, 0.52);
+      transform-origin: 50% 50%;
+    }
+    .blade-a { top: 13%; transform: rotate(-8deg); }
+    .blade-b { top: 39%; transform: rotate(7deg); background-color: #360810; }
+    .blade-c { top: 67%; transform: rotate(-6deg); }
+    .axis {
+      position: absolute;
+      z-index: 5;
+      left: 8%;
+      top: 50%;
+      width: 84%;
+      height: 3px;
+      transform-origin: 50% 50%;
+      background-color: #9d1028;
+      box-shadow: 0 0 20px rgba(157, 16, 40, 0.78);
+    }
+    .ring {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 50%;
+      width: 520px;
+      height: 520px;
+      margin: -260px 0 0 -260px;
+      border: 5px solid #c9b7bd;
+      border-radius: 50%;
+      box-shadow: 0 0 42px rgba(243, 238, 240, 0.24), inset 0 0 32px rgba(157, 16, 40, 0.38);
+    }
+    .wordmark {
+      position: relative;
+      z-index: 12;
+      margin: 0;
+      width: 100%;
+      text-align: center;
+      color: #f3eef0;
+      font-size: 226px;
+      font-weight: 900;
+      line-height: 0.82;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      text-shadow:
+        0 5px 0 #9d1028,
+        0 12px 28px rgba(157, 16, 40, 0.74),
+        0 0 5px rgba(243, 238, 240, 0.86);
+      transform-origin: 50% 50%;
+      white-space: nowrap;
+    }
+    .wordmark::after {
+      content: "IDOL";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      color: #9d1028;
+      transform: translate(12px, 7px);
+      opacity: 0.76;
+      text-shadow: none;
+    }
+    .shard {
+      position: absolute;
+      z-index: 8;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 150px;
+      margin: -75px 0 0 -4px;
+      transform-origin: 50% 50%;
+      background-color: #c9b7bd;
+      box-shadow: 0 0 14px rgba(243, 238, 240, 0.5);
+    }
+    .s1 { transform: rotate(0deg) translateY(-420px); }
+    .s2 { transform: rotate(30deg) translateY(-450px); height: 110px; }
+    .s3 { transform: rotate(60deg) translateY(-405px); height: 86px; }
+    .s4 { transform: rotate(90deg) translateY(-465px); height: 132px; }
+    .s5 { transform: rotate(120deg) translateY(-410px); height: 92px; }
+    .s6 { transform: rotate(150deg) translateY(-445px); height: 118px; }
+    .s7 { transform: rotate(180deg) translateY(-425px); }
+    .s8 { transform: rotate(210deg) translateY(-455px); height: 102px; }
+    .s9 { transform: rotate(240deg) translateY(-400px); height: 82px; }
+    .s10 { transform: rotate(270deg) translateY(-470px); height: 128px; }
+    .s11 { transform: rotate(300deg) translateY(-415px); height: 96px; }
+    .s12 { transform: rotate(330deg) translateY(-448px); height: 112px; }
+    .flash {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      pointer-events: none;
+      background-color: #f3eef0;
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+    .vignette {
+      position: absolute;
+      z-index: 30;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 220px 90px rgba(9, 7, 8, 0.96);
+    }
+    .grain {
+      position: absolute;
+      z-index: 31;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E");
+    }
+  </style>
+</head>
+<body>
+  <div data-hf-id="hf-6mbr" id="idol-punk-transition" data-composition-id="idol-punk-transition" data-start="0" data-duration="2" data-track-index="0" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-y7au" class="depth" data-layout-ignore=""></div>
+    <div data-hf-id="hf-kwpn" class="blade blade-a" data-layout-ignore=""></div>
+    <div data-hf-id="hf-kvlc" class="blade blade-b" data-layout-ignore=""></div>
+    <div data-hf-id="hf-82qt" class="blade blade-c" data-layout-ignore=""></div>
+    <div data-hf-id="hf-mes2" class="axis" data-layout-ignore=""></div>
+    <div data-hf-id="hf-wjt7" class="ring" data-layout-ignore=""></div>
+    <div data-hf-id="hf-u62h" class="shard s1" data-layout-ignore=""></div>
+    <div data-hf-id="hf-upzm" class="shard s2" data-layout-ignore=""></div>
+    <div data-hf-id="hf-iakf" class="shard s3" data-layout-ignore=""></div>
+    <div data-hf-id="hf-qbco" class="shard s4" data-layout-ignore=""></div>
+    <div data-hf-id="hf-3cb1" class="shard s5" data-layout-ignore=""></div>
+    <div data-hf-id="hf-crk6" class="shard s6" data-layout-ignore=""></div>
+    <div data-hf-id="hf-ntur" class="shard s7" data-layout-ignore=""></div>
+    <div data-hf-id="hf-8yf0" class="shard s8" data-layout-ignore=""></div>
+    <div data-hf-id="hf-ibnl" class="shard s9" data-layout-ignore=""></div>
+    <div data-hf-id="hf-nefl" class="shard s10" data-layout-ignore=""></div>
+    <div data-hf-id="hf-v8r0" class="shard s11" data-layout-ignore=""></div>
+    <div data-hf-id="hf-zf1z" class="shard s12" data-layout-ignore=""></div>
+    <div data-hf-id="hf-cn5c" class="scene-content">
+      <h1 data-hf-id="hf-d4or" class="wordmark">IDOL</h1>
+    </div>
+    <div data-hf-id="hf-pq0j" class="flash" data-layout-ignore=""></div>
+    <div data-hf-id="hf-8bjf" class="vignette" data-layout-ignore=""></div>
+    <div data-hf-id="hf-ryn8" class="grain" data-layout-ignore=""></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(".depth", { opacity: 0, scale: 1.16 }, { opacity: 1, scale: 1, duration: 0.42, ease: "sine.out" }, 0.12);
+    tl.from(".blade-a", { xPercent: -82, rotation: -17, opacity: 0, duration: 0.46, ease: "expo.out" }, 0.16);
+    tl.from(".blade-b", { xPercent: 86, rotation: 16, opacity: 0, duration: 0.4, ease: "power4.out" }, 0.2);
+    tl.from(".blade-c", { xPercent: -76, rotation: -14, opacity: 0, duration: 0.52, ease: "power3.out" }, 0.23);
+    tl.from(".axis", { scaleX: 0, opacity: 0, duration: 0.3, ease: "expo.inOut" }, 0.34);
+    tl.from(".ring", { scale: 0.12, rotation: -80, opacity: 0, duration: 0.42, ease: "back.out(1.25)" }, 0.36);
+    tl.from(".shard", { scaleY: 0, opacity: 0, duration: 0.2, stagger: 0.018, ease: "power4.out" }, 0.43);
+    tl.from(".wordmark", { scale: 0.42, rotation: -16, y: 80, opacity: 0, duration: 0.44, ease: "expo.out" }, 0.46);
+
+    tl.to(".flash", { opacity: 0.9, duration: 0.055, ease: "power4.in" }, 0.67);
+    tl.to(".flash", { opacity: 0, duration: 0.16, ease: "power3.out" }, 0.73);
+    tl.to(".wordmark", { scale: 1.035, duration: 0.14, ease: "sine.inOut" }, 0.92);
+    tl.to(".ring", { scale: 1.12, opacity: 0.42, duration: 0.3, ease: "power1.inOut" }, 0.8);
+    tl.to(".shard", { scaleY: 0.35, opacity: 0.42, duration: 0.42, stagger: 0.008, ease: "sine.inOut" }, 0.78);
+
+    tl.to(".wordmark", { rotation: 145, scale: 1.82, opacity: 0, duration: 0.58, ease: "power4.in" }, 1.12);
+    tl.to(".ring", { rotation: 110, scale: 2.7, opacity: 0, duration: 0.56, ease: "expo.in" }, 1.13);
+    tl.to(".axis", { scaleX: 0, opacity: 0, duration: 0.28, ease: "power3.in" }, 1.34);
+    tl.to(".shard", { scaleY: 0, opacity: 0, duration: 0.22, stagger: 0.006, ease: "power2.in" }, 1.38);
+    tl.to(".blade-a", { xPercent: 72, opacity: 0, duration: 0.36, ease: "expo.in" }, 1.48);
+    tl.to(".blade-b", { xPercent: -76, opacity: 0, duration: 0.34, ease: "power4.in" }, 1.5);
+    tl.to(".blade-c", { xPercent: 68, opacity: 0, duration: 0.38, ease: "power3.in" }, 1.47);
+    tl.to(".depth", { opacity: 0, scale: 0.92, duration: 0.34, ease: "sine.in" }, 1.6);
+
+    window.__timelines["idol-punk-transition"] = tl;
+  </script>
+</body>
+</html>

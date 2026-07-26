@@ -131,9 +131,11 @@ def _segment_timeout(source_path: Path, output_duration: float) -> int:
 
 def _segment_filters(item: dict, speed: float, output_duration: float) -> str:
     width, height = _item_output_size(item)
+    fit_mode = _subject_fit_mode(item)
     filters = [_fit_preserve_subject_filter(item, width, height)]
     effect = item.get("effect", "slight_zoom")
-    filters.append(_motion_filter(str(effect), output_duration, width, height))
+    if fit_mode != "contain":
+        filters.append(_motion_filter(str(effect), output_duration, width, height))
     if effect == "soft_glow":
         filters.append("eq=contrast=1.03:brightness=0.018:saturation=1.03")
     elif effect == "mono_mystery":
@@ -164,6 +166,10 @@ def _segment_filters(item: dict, speed: float, output_duration: float) -> str:
     elif effect == "beauty_freeze":
         filters.append("eq=contrast=1.09:brightness=0.038:saturation=0.94,colorbalance=bs=0.04")
         filters.append("unsharp=5:5:0.34:3:3:0.12")
+    elif effect == "contrast_zoom_spin_bridge":
+        filters.append("eq=contrast=1.18:brightness=0.04:saturation=0.96")
+        filters.append("unsharp=7:7:0.45:3:3:0.18")
+        filters.append("boxblur=0.45:0.45")
     elif effect == "zoom_punch":
         filters.append("eq=contrast=1.08:brightness=0.012:saturation=1.02")
     elif effect in {"snap_zoom", "beat_shake", "whip_push"}:
@@ -183,7 +189,12 @@ def _segment_filters(item: dict, speed: float, output_duration: float) -> str:
 
 
 def _fit_preserve_subject_filter(item: dict, width: int, height: int) -> str:
-    cx, cy = _crop_center(item)
+    if _subject_fit_mode(item) == "contain":
+        return (
+            f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
+        )
+    cx, cy = _subject_center(item)
     y_anchor = _face_y_anchor(item)
     x = f"min(max(iw*{cx:.4f}-ow*0.5\\,0)\\,iw-ow)"
     y = f"min(max(ih*{cy:.4f}-oh*{y_anchor:.4f}\\,0)\\,ih-oh)"
@@ -191,6 +202,39 @@ def _fit_preserve_subject_filter(item: dict, width: int, height: int) -> str:
         f"scale={width}:{height}:force_original_aspect_ratio=increase,"
         f"crop={width}:{height}:{x}:{y}"
     )
+
+
+def _subject_fit_mode(item: dict) -> str:
+    requested = str(item.get("subject_fit_mode") or "").lower()
+    if requested == "contain":
+        return "contain"
+    subject_frame = item.get("subject_frame") or {}
+    face_count = int(item.get("face_count") or subject_frame.get("face_count") or 0)
+    if face_count >= 2 or subject_frame.get("is_group"):
+        return "contain"
+    bbox = subject_frame.get("bbox") or []
+    try:
+        x1, y1, x2, y2 = [float(value) for value in bbox[:4]]
+    except (TypeError, ValueError):
+        return "smart_crop"
+    subject_width = max(0.0, x2 - x1)
+    subject_height = max(0.0, y2 - y1)
+    if subject_width >= 0.72 or subject_height >= 0.92:
+        return "contain"
+    return "smart_crop"
+
+
+def _subject_center(item: dict) -> tuple[float, float]:
+    subject_frame = item.get("subject_frame") or {}
+    center = subject_frame.get("center")
+    if center:
+        try:
+            cx = float(center[0])
+            cy = float(center[1])
+            return (min(0.82, max(0.18, cx)), min(0.86, max(0.14, cy)))
+        except (TypeError, ValueError, IndexError):
+            pass
+    return _crop_center(item)
 
 
 def _crop_center(item: dict) -> tuple[float, float]:
@@ -262,6 +306,10 @@ def _motion_filter(effect: str, duration: float, width: int, height: int) -> str
     elif effect == "whip_push":
         zoom = "1.14"
         x = f"(iw-ow)/2+(iw-ow)*0.38*(0.5-{p})"
+    elif effect == "contrast_zoom_spin_bridge":
+        zoom = f"1.08+0.24*sin(PI*{p})"
+        x = f"(iw-ow)/2+sin(PI*{p})*24"
+        y = f"(ih-oh)/2+cos(PI*{p})*18"
 
     return f"scale=trunc(iw*({zoom})/2)*2:trunc(ih*({zoom})/2)*2:eval=frame,crop={width}:{height}:{x}:{y}"
 
@@ -282,6 +330,7 @@ def _render_transition_segment(output_path: Path, transition: str, timeline: dic
         "spin_blur": ("0xf5f0ff", 0.28, "spin"),
         "rotate_flash": ("0xffffff", 0.22, "rotate"),
         "shake_zoom": ("0xf2f5f7", 0.22, "shake_zoom"),
+        "zoom_spin_flash": ("0xf8fbff", 0.62, "contrast_spin"),
     }
     color, duration, mode = transition_map.get(transition, ("white", 0.18, "fade"))
     _render_flash_segment(output_path, timeline, color=color, duration=duration, mode=mode)
@@ -356,6 +405,13 @@ def _transition_filter(mode: str, duration: float, width: int, height: int) -> s
         filters.append("noise=alls=10:allf=t")
         filters.append(_zoom_crop_expr(width, height, zoom_expr=f"1.12+0.24*sin(PI*t/{duration:.3f})", x_expr="(iw-ow)/2+sin(t*80)*22", y_expr="(ih-oh)/2+cos(t*67)*18"))
         filters.append("eq=contrast=1.22:brightness=0.045:saturation=0.86")
+    elif mode == "contrast_spin":
+        filters.append(_transition_texture())
+        filters.append("noise=alls=12:allf=t")
+        filters.append(f"rotate=0.58*sin(PI*t/{duration:.3f}):fillcolor=white@0.18")
+        filters.append(_zoom_crop_expr(width, height, zoom_expr=f"1.04+0.46*sin(PI*t/{duration:.3f})", x_expr="(iw-ow)/2+sin(t*54)*28", y_expr="(ih-oh)/2+cos(t*49)*20"))
+        filters.append("boxblur=3:1")
+        filters.append("eq=contrast=1.24:brightness=0.09:saturation=0.88")
     elif mode == "glow":
         filters.append(_transition_texture())
         filters.append("boxblur=4:1")
@@ -416,16 +472,42 @@ def _finalize_video(
 ) -> None:
     target_duration = timeline_target_duration(timeline)
     width, height = _timeline_output_size(timeline)
-    pad_filter = f",tpad=stop_mode=clone:stop_duration={target_duration:.3f}" if target_duration else ""
+    tail_policy = timeline.get("tail_black_fade") or {}
+    tail_seconds = float(tail_policy.get("duration") or 2.0) if tail_policy.get("enabled") else 0.0
+    use_black_tail = bool(target_duration and tail_seconds > 0 and float(target_duration) > tail_seconds)
+    main_duration = max(0.1, float(target_duration or 0) - tail_seconds) if use_black_tail else None
+    pad_filter = f",tpad=stop_mode=clone:stop_duration={(main_duration or target_duration):.3f}" if (main_duration or target_duration) else ""
     grade_filter = f"{_grade_filter(timeline)}{pad_filter},scale={width}:{height}:flags=lanczos,format=yuv420p"
     args = ["-i", str(joined_path)]
+    bgm_input_index = 1
+    if use_black_tail:
+        args.extend(
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=c=black:s={width}x{height}:r={settings.output_fps}:d={tail_seconds:.3f}",
+            ]
+        )
+        bgm_input_index = 2
     if bgm_path and bgm_path.exists():
         args.extend(["-stream_loop", "-1", "-i", str(bgm_path)])
 
+    if use_black_tail:
+        fade_out_start = max(0.0, float(main_duration or 0) - 0.35)
+        filter_complex = (
+            f"[0:v]{_grade_filter(timeline)},tpad=stop_mode=clone:stop_duration={main_duration:.3f},"
+            f"trim=duration={main_duration:.3f},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,"
+            f"fade=t=out:st={fade_out_start:.3f}:d=0.350:color=black,format=yuv420p[main];"
+            f"[1:v]format=yuv420p[tail];"
+            f"[main][tail]concat=n=2:v=1:a=0[v]"
+        )
+        args.extend(["-filter_complex", filter_complex, "-map", "[v]"])
+    else:
+        args.extend(["-vf", grade_filter])
+
     args.extend(
         [
-            "-vf",
-            grade_filter,
             "-c:v",
             "libx264",
             "-preset",
@@ -444,7 +526,10 @@ def _finalize_video(
         args.extend(["-t", f"{target_duration:.3f}"])
 
     if bgm_path and bgm_path.exists():
-        args.extend(["-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k"])
+        if use_black_tail:
+            args.extend(["-map", f"{bgm_input_index}:a:0", "-c:a", "aac", "-b:a", "192k"])
+        else:
+            args.extend(["-map", "0:v:0", "-map", f"{bgm_input_index}:a:0", "-c:a", "aac", "-b:a", "192k"])
     elif keep_original_audio:
         args.extend(["-an"])
     else:
@@ -481,6 +566,11 @@ def _grade_filter(timeline: dict) -> str:
         "warm_soft": "eq=contrast=1.04:brightness=0.02:saturation=1.08,colorbalance=rs=0.04:bs=-0.03",
         "cinematic_low_saturation": "eq=contrast=1.12:brightness=-0.01:saturation=0.78",
         "red_black_stage_grade": "eq=contrast=1.15:brightness=0.005:saturation=1.12,colorbalance=rs=0.05:bs=-0.03",
+        "god_face_beat_universal_stage_color_grading": (
+            "eq=contrast=1.13:brightness=0.035:saturation=1.38,"
+            "unsharp=5:5:0.34:3:3:0.12,"
+            "vignette=PI/7"
+        ),
         "cool_white_soft_grade": "eq=contrast=1.07:brightness=0.028:saturation=0.9,colorbalance=bs=0.06:rs=-0.02",
         "cool_white_face_glow": "eq=contrast=1.08:brightness=0.034:saturation=0.9,colorbalance=bs=0.055:rs=-0.018",
         "balanced_beauty_grade": "eq=contrast=1.04:brightness=0.01:saturation=0.98",

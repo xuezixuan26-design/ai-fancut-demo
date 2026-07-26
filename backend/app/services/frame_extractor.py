@@ -11,6 +11,7 @@ from app.services.face_analyzer import (
     normalize_sharpness,
     normalize_stability,
 )
+from app.services.human_frame_completeness import analyze_human_frame_completeness
 
 
 def analyze_video_frames(video_path: Path, interval_sec: float = 0.5) -> list[dict]:
@@ -34,7 +35,10 @@ def analyze_video_frames(video_path: Path, interval_sec: float = 0.5) -> list[di
 
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-        face = analyzer.detect_face(frame)
+        faces = analyzer.detect_faces(frame)
+        face = max(faces, key=lambda item: item.ratio) if faces else analyzer.detect_face(frame)
+        frame_h, frame_w = frame.shape[:2]
+        completeness = analyze_human_frame_completeness(face, frame_w, frame_h)
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         brightness = float(gray.mean())
         saturation = float(hsv[:, :, 1].mean())
@@ -60,8 +64,11 @@ def analyze_video_frames(video_path: Path, interval_sec: float = 0.5) -> list[di
             stability_score,
         )
         shot_size = _shot_size(face.ratio, face.detected)
+        subject_frame = _subject_safe_frame(faces, frame_w, frame_h, shot_size)
         subject_position = _subject_position(face.center)
         visual_tags = _visual_tags(face.detected, shot_size, subject_position, brightness, saturation, motion_energy)
+        if not completeness["complete"]:
+            visual_tags.append("human_frame_incomplete")
         reason_bits = _reason_bits(face.detected, sharpness_score, face.ratio, center_score, visual_tags)
 
         rows.append(
@@ -71,8 +78,13 @@ def analyze_video_frames(video_path: Path, interval_sec: float = 0.5) -> list[di
                 "face_detected": face.detected,
                 "face_confidence": round(face.confidence, 3),
                 "face_bbox": face.bbox,
+                "face_count": len(faces),
+                "face_bboxes": [item.bbox for item in faces if item.bbox],
                 "face_center": face.center,
                 "face_ratio": round(face.ratio, 4),
+                "subject_frame": subject_frame,
+                "human_frame_complete": completeness["complete"],
+                "human_frame_completeness": completeness,
                 "face_ratio_score": round(face_ratio_score, 2),
                 "sharpness": round(sharpness, 2),
                 "sharpness_score": round(sharpness_score, 2),
@@ -115,6 +127,52 @@ def _shot_size(face_ratio: float, detected: bool) -> str:
     if face_ratio >= 0.035:
         return "half_body"
     return "full_body"
+
+
+def _subject_safe_frame(faces, frame_w: int, frame_h: int, shot_size: str) -> dict:
+    bboxes = [face.bbox for face in faces if face.bbox]
+    if not bboxes:
+        return {"mode": "center_default", "face_count": 0, "bbox": [0.18, 0.08, 0.82, 0.96], "center": [0.5, 0.52], "is_group": False}
+    x1 = min(box[0] for box in bboxes)
+    y1 = min(box[1] for box in bboxes)
+    x2 = max(box[0] + box[2] for box in bboxes)
+    y2 = max(box[1] + box[3] for box in bboxes)
+    face_w = max(1, x2 - x1)
+    face_h = max(1, y2 - y1)
+    is_group = len(bboxes) >= 2
+    if is_group:
+        pad_x = face_w * 0.85
+        top_pad = face_h * 0.75
+        bottom_pad = face_h * 3.8
+    elif shot_size == "closeup":
+        pad_x = face_w * 0.55
+        top_pad = face_h * 0.45
+        bottom_pad = face_h * 1.35
+    elif shot_size == "medium_closeup":
+        pad_x = face_w * 0.9
+        top_pad = face_h * 0.65
+        bottom_pad = face_h * 2.4
+    elif shot_size == "half_body":
+        pad_x = face_w * 1.35
+        top_pad = face_h * 0.8
+        bottom_pad = face_h * 4.2
+    else:
+        pad_x = face_w * 1.7
+        top_pad = face_h * 0.9
+        bottom_pad = face_h * 6.0
+    sx1 = max(0.0, (x1 - pad_x) / frame_w)
+    sy1 = max(0.0, (y1 - top_pad) / frame_h)
+    sx2 = min(1.0, (x2 + pad_x) / frame_w)
+    sy2 = min(1.0, (y2 + bottom_pad) / frame_h)
+    cx = (sx1 + sx2) / 2
+    cy = (sy1 + sy2) / 2
+    return {
+        "mode": "group_safe" if is_group else "single_subject",
+        "face_count": len(bboxes),
+        "bbox": [round(sx1, 4), round(sy1, 4), round(sx2, 4), round(sy2, 4)],
+        "center": [round(cx, 4), round(cy, 4)],
+        "is_group": is_group,
+    }
 
 
 def _subject_position(center: tuple[float, float] | None) -> str:

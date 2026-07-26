@@ -19,9 +19,18 @@ class TimelineItem(BaseModel):
     output_end: float | None = None
     visual_change_strength: float = 0.0
     role: str = "beat_cut"
+    slot: str | None = None
+    slot_score: float | None = None
     shot_size: str = "unknown"
     subject_position: str = "unknown"
     crop_center: tuple[float, float] | None = None
+    subject_frame: dict = Field(default_factory=dict)
+    subject_fit_mode: str = "smart_crop"
+    face_count: int = 0
+    source_family: str | None = None
+    source_role: str | None = None
+    contrast_edit: dict = Field(default_factory=dict)
+    outfit_change: dict = Field(default_factory=dict)
 
 
 class AppliedSkill(BaseModel):

@@ -3,6 +3,9 @@ from typing import Any
 
 from app.config import settings
 from app.services.motion_transition_catalog import motion_transition_skill
+from app.services.experience_knowledge import experience_summary
+from app.services.rag_architecture import build_rag_architecture_summary
+from app.services.render_capability import render_capability_catalog
 from app.services.skill_registry import load_skills
 from app.services.template_profile_catalog import template_profile_catalog
 from app.utils.json_utils import read_json, write_json
@@ -68,7 +71,7 @@ def build_knowledge_base_summary(compressed: bool = False) -> dict[str, Any]:
         for hint in memory.get("reuse_hints", [])
     )
     summary = {
-        "schema": "ai-fancut.knowledge-base.v1",
+        "schema": "ai-fancut.knowledge-base.v2",
         "skill_count": len(skills),
         "skills": [
             {
@@ -80,6 +83,9 @@ def build_knowledge_base_summary(compressed: bool = False) -> dict[str, Any]:
             for skill in skills
         ],
         "technical_catalogs": [technical_catalog],
+        "experience_knowledge": experience_summary(),
+        "rag_architecture": build_rag_architecture_summary(),
+        "render_capability_knowledge": render_capability_catalog(),
         "template_profiles": template_profiles,
         "project_memory_count": len(memories),
         "frame_skill_count": len(frame_skills),
@@ -108,6 +114,13 @@ def compress_knowledge_base_summary(summary: dict[str, Any]) -> dict[str, Any]:
         "skills": [_compress_skill(skill) for skill in summary.get("skills", [])],
         "template_profiles": [_compress_template_profile(profile) for profile in summary.get("template_profiles", [])],
         "technical_catalogs": [_compress_technical_catalog(catalog) for catalog in summary.get("technical_catalogs", [])],
+        "experience_knowledge": {
+            key: value
+            for key, value in (summary.get("experience_knowledge") or {}).items()
+            if key != "latest_items"
+        },
+        "rag_architecture": _compress_rag_architecture(summary.get("rag_architecture") or {}),
+        "render_capability_knowledge": summary.get("render_capability_knowledge") or {},
         "reuse_hints": summary.get("reuse_hints", [])[:12],
         "edit_profiles": summary.get("edit_profiles", [])[:8],
         "feedback_signals": summary.get("feedback_signals", [])[:8],
@@ -156,6 +169,20 @@ def _compress_template_profile(profile: dict[str, Any]) -> dict[str, Any]:
         },
         "constraints": (profile.get("constraints") or [])[:5],
         "material_fit": (profile.get("material_fit") or [])[:4],
+        "product_contract": _compress_product_contract(profile.get("product_skill_contract") or {}),
+    }
+
+
+def _compress_product_contract(contract: dict[str, Any]) -> dict[str, Any] | None:
+    if not contract:
+        return None
+    scoring = contract.get("shot_scoring_formula") or {}
+    slots = contract.get("slot_execution_contract") or {}
+    return {
+        "version": contract.get("version"),
+        "slots": list(slots.keys()),
+        "scoring_weights": scoring.get("weights") or {},
+        "harness_checks": (contract.get("harness_quality_checks") or [])[:6],
     }
 
 
@@ -199,6 +226,32 @@ def _compress_frame_skill(skill: dict[str, Any]) -> dict[str, Any]:
         "frame_relation_rules": (skill.get("frame_relation_rules") or [])[:3],
         "effect_mapping_keys": list((skill.get("effect_mapping") or {}).keys())[:6],
         "avoid_rules": (skill.get("avoid_rules") or [])[:3],
+    }
+
+
+def _compress_rag_architecture(architecture: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": architecture.get("schema"),
+        "positioning": architecture.get("positioning"),
+        "collections": [
+            {
+                "collection": item.get("collection"),
+                "write_policy": item.get("write_policy"),
+                "auto_learning": item.get("auto_learning"),
+                "authority": item.get("authority"),
+            }
+            for item in architecture.get("collections", [])
+        ],
+        "stage_profiles": {
+            key: {
+                "goal": value.get("goal"),
+                "collections": value.get("collections"),
+                "output": value.get("output"),
+            }
+            for key, value in (architecture.get("stage_profiles") or {}).items()
+        },
+        "hybrid_weights": ((architecture.get("hybrid_retrieval") or {}).get("weights") or {}),
+        "priority_order": architecture.get("priority_order") or [],
     }
 
 

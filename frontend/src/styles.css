@@ -238,6 +238,70 @@ h2 {
   font-weight: 700;
 }
 
+.durationPanel {
+  display: grid;
+  gap: 12px;
+}
+
+.intentPanel {
+  display: grid;
+  gap: 10px;
+}
+
+.intentPanel textarea {
+  min-height: 104px;
+  resize: vertical;
+  border: 1px solid #cddadb;
+  border-radius: 8px;
+  color: #203039;
+  font: inherit;
+  line-height: 1.5;
+  padding: 11px 12px;
+}
+
+.intentPanel textarea:focus {
+  border-color: #ff6f61;
+  box-shadow: 0 0 0 3px rgba(255, 111, 97, 0.12);
+  outline: none;
+}
+
+.intentPanel small {
+  color: #607277;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.durationPanel input[type="range"] {
+  accent-color: #ff6f61;
+  width: 100%;
+}
+
+.durationPanel small {
+  color: #607277;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.durationInputRow {
+  display: grid;
+  grid-template-columns: minmax(0, 96px) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.durationInputRow input {
+  border: 1px solid #cddadb;
+  border-radius: 8px;
+  color: #203039;
+  font: inherit;
+  padding: 9px 10px;
+}
+
+.durationInputRow span {
+  color: #50636a;
+  font-size: 13px;
+}
+
 .actionBand {
   display: flex;
   align-items: center;
@@ -313,6 +377,7 @@ button:disabled {
   margin: 0;
   white-space: pre-wrap;
   color: #314147;
+  max-height: 420px;
   overflow: auto;
 }
 
@@ -456,6 +521,117 @@ button:disabled {
 .decisionGrid strong {
   font-size: 13px;
   overflow-wrap: anywhere;
+}
+
+.agentDecisionPanel {
+  display: grid;
+  gap: 14px;
+}
+
+.agentDecisionPanel .panelHeader span {
+  color: #617276;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.agentDecisionGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.agentDecisionCard {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  border: 1px solid #dbe8e8;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8fbfb;
+  min-width: 0;
+}
+
+.agentDecisionCard > span {
+  color: #617276;
+  font-size: 12px;
+}
+
+.agentDecisionCard > strong {
+  color: #203039;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.agentDecisionCard p {
+  margin: 0;
+  color: #53646b;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.metricMiniGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.metricMiniGrid label {
+  display: grid;
+  gap: 2px;
+  border: 1px solid #e3eded;
+  border-radius: 7px;
+  background: #ffffff;
+  padding: 8px;
+}
+
+.metricMiniGrid b {
+  color: #203039;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.metricMiniGrid small {
+  color: #617276;
+  font-size: 11px;
+}
+
+.miniChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.miniChips em,
+.agentFallbackRow span {
+  border-radius: 999px;
+  padding: 4px 7px;
+  background: #eef4f4;
+  color: #314147;
+  font-size: 11px;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.warningChips em {
+  background: #fff2ef;
+  color: #8a2f25;
+}
+
+.agentFallbackRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e3eded;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.agentFallbackRow strong {
+  font-size: 12px;
+  color: #203039;
 }
 
 .warningList {
@@ -804,6 +980,40 @@ button:disabled {
   font-style: normal;
 }
 
+.templateAssessmentBox {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(90, 113, 118, 0.22);
+  background: #f7fbfb;
+  border-radius: 8px;
+}
+
+.templateAssessmentBox span {
+  color: #617276;
+  font-size: 12px;
+}
+
+.templateAssessmentBox p,
+.templateAssessmentBox small {
+  margin: 0;
+}
+
+.templateAssessmentBox div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.templateAssessmentBox em {
+  border-radius: 999px;
+  padding: 4px 7px;
+  background: #e8eeee;
+  color: #314147;
+  font-size: 11px;
+  font-style: normal;
+}
+
 .reasonList {
   display: grid;
   gap: 5px;
@@ -1061,9 +1271,241 @@ button:disabled {
   opacity: 0.55;
 }
 
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.metricGrid span,
+.compactList span {
+  border: 1px solid #d7e1e2;
+  border-radius: 7px;
+  background: #f8fbfb;
+  color: #203039;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+.compactList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.noticeBox {
+  border: 1px solid #c8d8da;
+  border-radius: 8px;
+  background: #f7fbfb;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.noticeBox p {
+  color: #53646b;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.linkRow a {
+  border: 1px solid #d7e1e2;
+  border-radius: 7px;
+  color: #203039;
+  background: #fff;
+  padding: 7px 10px;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.semanticReviewPanel {
+  align-items: center;
+  background: #f7fbfb;
+  border: 1px solid #c8d8da;
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 0 auto 16px;
+  max-width: 1180px;
+  padding: 12px;
+}
+
+.semanticReviewPanel div {
+  display: grid;
+  gap: 3px;
+}
+
+.semanticReviewPanel small,
+.semanticReviewPanel span {
+  color: #53646b;
+  font-size: 13px;
+}
+
+.semanticReviewPanel a {
+  border: 1px solid #d7e1e2;
+  border-radius: 7px;
+  color: #203039;
+  background: #fff;
+  padding: 7px 10px;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.codexReviewBox {
+  border: 1px solid #d7e1e2;
+  border-radius: 8px;
+  background: #ffffff;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+.codexReviewBox label {
+  color: #203039;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.codexReviewBox textarea {
+  border: 1px solid #ccdadd;
+  border-radius: 7px;
+  color: #203039;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  min-height: 92px;
+  padding: 10px;
+  resize: vertical;
+}
+
+.codexReviewBox p {
+  color: #53646b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.codexWorkspace {
+  display: grid;
+  gap: 14px;
+}
+
+.codexWorkspace .panelHeader div {
+  display: grid;
+  gap: 3px;
+}
+
+.codexWorkspace .panelHeader small,
+.codexWorkspace .panelHeader span {
+  color: #617276;
+  font-size: 12px;
+}
+
+.codexWorkflowSteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.codexWorkflowSteps span {
+  border: 1px solid #dbe8e8;
+  border-radius: 8px;
+  background: #f8fbfb;
+  color: #203039;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.codexWorkspaceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.codexPane {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #dbe8e8;
+  border-radius: 8px;
+  background: #f8fbfb;
+  padding: 12px;
+  min-width: 0;
+}
+
+.codexPane h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.codexPane label {
+  color: #203039;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.codexPane textarea {
+  width: 100%;
+  min-height: 128px;
+  border: 1px solid #ccdadd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #203039;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  padding: 10px;
+  resize: vertical;
+}
+
+.codexPane .labelsJsonBox {
+  min-height: 220px;
+}
+
+.codexPane p {
+  margin: 0;
+  color: #53646b;
+  font-size: 13px;
+}
+
+.codexLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.codexLinks a,
+.codexLinks span {
+  border: 1px solid #d7e1e2;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #203039;
+  font-size: 12px;
+  padding: 7px 9px;
+  text-decoration: none;
+}
+
 @media (max-width: 1100px) {
   .workflow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agentDecisionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .codexWorkspaceGrid,
+  .codexWorkflowSteps {
+    grid-template-columns: 1fr;
   }
 
   .hero,
@@ -1115,6 +1557,15 @@ button:disabled {
   .kpiStrip,
   .metricBars,
   .memoryStats {
+    grid-template-columns: 1fr;
+  }
+
+  .metricGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .agentDecisionGrid,
+  .metricMiniGrid {
     grid-template-columns: 1fr;
   }
 }

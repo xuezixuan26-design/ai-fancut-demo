@@ -1,0 +1,15 @@
+{
+  "name": "ai-fancut-transition-pack",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "hyperframes lint",
+    "render:idol": "hyperframes render --output ../../storage/transition_assets/idol_punk_transition_2s.mp4 --quality standard --fps 30"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "gsap": "^3.13.0",
+    "hyperframes": "^0.7.71"
+  }
+}

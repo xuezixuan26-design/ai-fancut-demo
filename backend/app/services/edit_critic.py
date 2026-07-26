@@ -5,6 +5,7 @@ from copy import deepcopy
 from typing import Any
 
 from app.models.schemas import ProjectState
+from app.services.rag_architecture import retrieve_stage_rag_context
 from app.services.timeline_quality import build_timeline_quality_report
 from app.utils.file_utils import project_dir
 from app.utils.json_utils import write_json
@@ -16,13 +17,24 @@ def critique_project_edit(state: ProjectState) -> dict[str, Any]:
     items = timeline.get("timeline", []) or []
     reference_understanding = _reference_understanding(state.reference_style or {})
     annotations = _timeline_annotations(items, quality, reference_understanding)
+    critic_rag_context = retrieve_stage_rag_context(
+        project_id=state.project_id,
+        stage="critic_revision",
+        style_template=(state.reference_style or {}).get("template_profile_id")
+        or (state.reference_style or {}).get("template")
+        or (state.reference_style or {}).get("retrieved_preferred_style"),
+        candidate_clips=state.candidate_clips,
+        beats=state.beats or {},
+        defects=annotations,
+    )
     report = {
-        "schema": "ai-fancut.edit-critic.v1",
+        "schema": "ai-fancut.edit-critic.v2",
         "project_id": state.project_id,
         "critic_goal": "watch_reference_and_current_edit_then_propose_timeline_revision",
         "reference_understanding": reference_understanding,
         "quality_snapshot": quality,
         "annotations": annotations,
+        "rag_context": critic_rag_context,
         "summary": _critic_summary(annotations, quality),
         "proposed_actions": _proposed_actions(annotations, quality),
     }

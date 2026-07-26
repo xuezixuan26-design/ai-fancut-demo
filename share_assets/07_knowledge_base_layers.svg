@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#F7FAFA"/>
+  <text x="72" y="92" font-family="Microsoft YaHei, Arial, sans-serif" font-size="44" font-weight="700" fill="#17282F">知识库如何搭建：从文档到可执行规则</text>
+  <text x="72" y="136" font-family="Microsoft YaHei, Arial, sans-serif" font-size="22" fill="#5C6B70">按模板、语义、参数、失败案例、评测标准分层建设，便于检索和迭代</text>
+  <g font-family="Microsoft YaHei, Arial, sans-serif">
+    <g transform="translate(160 210)">
+      <rect width="1120" height="100" rx="12" fill="#203039"/>
+      <text x="42" y="62" font-size="28" font-weight="700" fill="#FFFFFF">模板级知识</text>
+      <text x="270" y="62" font-size="21" fill="#D9E4E5">模板定位、适用场景、成片结构、整体审美目标</text>
+    </g>
+    <g transform="translate(160 338)">
+      <rect width="1120" height="100" rx="12" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="42" y="62" font-size="28" font-weight="700" fill="#203039">镜头语义知识</text>
+      <text x="270" y="62" font-size="21" fill="#53646B">close_up、回眸、挑眉、dance_apex、变装关键帧、失误帧</text>
+    </g>
+    <g transform="translate(160 466)">
+      <rect width="1120" height="100" rx="12" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="42" y="62" font-size="28" font-weight="700" fill="#203039">执行参数知识</text>
+      <text x="270" y="62" font-size="21" fill="#53646B">Slot 比例、镜头时长、权重、转场白名单、调色/HSL 参数</text>
+    </g>
+    <g transform="translate(160 594)">
+      <rect width="1120" height="100" rx="12" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="42" y="62" font-size="28" font-weight="700" fill="#203039">失败案例知识</text>
+      <text x="270" y="62" font-size="21" fill="#53646B">特写不足、BGM 弱、红光过曝、糊脸、结尾无记忆点的修复策略</text>
+    </g>
+    <g transform="translate(160 722)">
+      <rect width="1120" height="100" rx="12" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="42" y="62" font-size="28" font-weight="700" fill="#203039">评测知识</text>
+      <text x="270" y="62" font-size="21" fill="#53646B">Harness 维度、扣分规则、合格阈值、修复动作映射</text>
+    </g>
+    <text x="1134" y="185" font-size="18" fill="#748388">越往下越偏执行与闭环</text>
+    <path d="M1220 194 L1220 796" stroke="#FF6F61" stroke-width="4" stroke-linecap="round"/>
+    <path d="M1208 782 L1220 800 L1232 782" fill="none" stroke="#FF6F61" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

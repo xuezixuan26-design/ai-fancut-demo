@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#F7FAFA"/>
+  <text x="72" y="92" font-family="Microsoft YaHei, Arial, sans-serif" font-size="44" font-weight="700" fill="#17282F">当前问题与近期路线</text>
+  <text x="72" y="136" font-family="Microsoft YaHei, Arial, sans-serif" font-size="22" fill="#5C6B70">评审口径：Demo 已验证主链路，下一步补齐效果上限与稳定性</text>
+  <g font-family="Microsoft YaHei, Arial, sans-serif">
+    <rect x="84" y="210" width="560" height="560" rx="14" fill="#FFFFFF" stroke="#CBDADB"/>
+    <text x="124" y="266" font-size="30" font-weight="700" fill="#203039">目前存在的问题</text>
+    <g font-size="21" fill="#314147">
+      <text x="124" y="330">1. 视觉语义仍偏基础</text>
+      <text x="154" y="364" font-size="18" fill="#66777B">对挑眉、回眸、舞台发力帧识别还不够细</text>
+      <text x="124" y="426">2. 节拍级规划还需增强</text>
+      <text x="154" y="460" font-size="18" fill="#66777B">部分镜头仍像均分裁切，不够贴鼓点</text>
+      <text x="124" y="522">3. 特效转场表现力有限</text>
+      <text x="154" y="556" font-size="18" fill="#66777B">FFmpeg 可执行，但复杂包装和动效不足</text>
+      <text x="124" y="618">4. 知识库还需继续扩充</text>
+      <text x="154" y="652" font-size="18" fill="#66777B">舞台变装、反差转场、神颜卡点仍需更多案例</text>
+    </g>
+    <rect x="796" y="210" width="560" height="560" rx="14" fill="#FFFFFF" stroke="#CBDADB"/>
+    <text x="836" y="266" font-size="30" font-weight="700" fill="#203039">最近要做的结合</text>
+    <g font-size="21" fill="#314147">
+      <text x="836" y="330">1. 接入 HyperFrames</text>
+      <text x="866" y="364" font-size="18" fill="#66777B">强化特效转场、舞台包装、视觉层级</text>
+      <text x="836" y="426">2. 丰富 Skill 知识库</text>
+      <text x="866" y="460" font-size="18" fill="#66777B">补齐模板案例、负例、降级策略和质检项</text>
+      <text x="836" y="522">3. 升级视觉语义标签</text>
+      <text x="866" y="556" font-size="18" fill="#66777B">识别神态爆点、动作定点、变装关键帧</text>
+      <text x="836" y="618">4. 强化 Harness 闭环</text>
+      <text x="866" y="652" font-size="18" fill="#66777B">从评分走向自动修复、A/B 比较和经验沉淀</text>
+    </g>
+    <rect x="348" y="806" width="744" height="54" rx="27" fill="#203039"/>
+    <text x="416" y="842" font-size="22" font-weight="700" fill="#FFFFFF" font-family="Microsoft YaHei, Arial, sans-serif">近期目标：从“能自动剪”升级为“能按垂类审美稳定剪好”</text>
+  </g>
+</svg>

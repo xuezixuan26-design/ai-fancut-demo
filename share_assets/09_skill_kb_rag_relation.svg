@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#F7FAFA"/>
+  <text x="72" y="92" font-family="Microsoft YaHei, Arial, sans-serif" font-size="44" font-weight="700" fill="#17282F">Skill、知识库、RAG 的关系</text>
+  <text x="72" y="136" font-family="Microsoft YaHei, Arial, sans-serif" font-size="22" fill="#5C6B70">Skill 是模板能力包，知识库是经验资产池，RAG 是生成时的精准取用机制</text>
+  <g font-family="Microsoft YaHei, Arial, sans-serif">
+    <rect x="105" y="245" width="330" height="220" rx="16" fill="#FFFFFF" stroke="#CBDADB"/>
+    <text x="145" y="308" font-size="34" font-weight="700" fill="#203039">Skill</text>
+    <text x="145" y="354" font-size="21" fill="#53646B">单个模板的结构化能力包</text>
+    <text x="145" y="392" font-size="18" fill="#748388">例：神颜卡点 Skill</text>
+    <text x="145" y="423" font-size="18" fill="#748388">包含规则、参数、禁忌、评分</text>
+
+    <rect x="555" y="245" width="330" height="220" rx="16" fill="#203039"/>
+    <text x="595" y="308" font-size="34" font-weight="700" fill="#FFFFFF">Knowledge Base</text>
+    <text x="595" y="354" font-size="21" fill="#D9E4E5">多个 Skill + 案例 + 失败经验</text>
+    <text x="595" y="392" font-size="18" fill="#AFC4C7">模板知识、镜头语义、评测标准</text>
+    <text x="595" y="423" font-size="18" fill="#AFC4C7">持续沉淀、可复用、可扩展</text>
+
+    <rect x="1005" y="245" width="330" height="220" rx="16" fill="#FFFFFF" stroke="#CBDADB"/>
+    <text x="1045" y="308" font-size="34" font-weight="700" fill="#203039">RAG</text>
+    <text x="1045" y="354" font-size="21" fill="#53646B">每次生成时精准召回</text>
+    <text x="1045" y="392" font-size="18" fill="#748388">按模板、素材问题、剪辑阶段取规则</text>
+    <text x="1045" y="423" font-size="18" fill="#748388">减少上下文噪音</text>
+
+    <path d="M455 355 L535 355" stroke="#FF6F61" stroke-width="5" stroke-linecap="round"/>
+    <path d="M523 343 L539 355 L523 367" fill="none" stroke="#FF6F61" stroke-width="5" stroke-linecap="round"/>
+    <path d="M905 355 L985 355" stroke="#FF6F61" stroke-width="5" stroke-linecap="round"/>
+    <path d="M973 343 L989 355 L973 367" fill="none" stroke="#FF6F61" stroke-width="5" stroke-linecap="round"/>
+
+    <rect x="172" y="610" width="1096" height="126" rx="14" fill="#EAF2F2" stroke="#CBDADB"/>
+    <text x="218" y="660" font-size="26" font-weight="700" fill="#203039">生成闭环</text>
+    <text x="218" y="704" font-size="21" fill="#314147">用户选择模板 → RAG 召回相关 Skill → Agent 生成 timeline → Harness 评分 → 失败经验回写知识库</text>
+  </g>
+</svg>

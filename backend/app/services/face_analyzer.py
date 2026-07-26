@@ -26,36 +26,54 @@ class FaceAnalyzer:
             self.detector = None
 
     def detect_face(self, frame_bgr: np.ndarray) -> FaceResult:
+        faces = self.detect_faces(frame_bgr)
+        if not faces:
+            return FaceResult(False)
+        return max(faces, key=lambda face: face.ratio)
+
+    def detect_faces(self, frame_bgr: np.ndarray) -> list[FaceResult]:
         h, w = frame_bgr.shape[:2]
         if self.detector is None:
-            return self._detect_face_haar(frame_bgr)
+            return self._detect_faces_haar(frame_bgr)
 
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         result = self.detector.process(rgb)
         detections = result.detections or []
         if not detections:
-            return FaceResult(False)
+            return []
 
-        best = max(detections, key=lambda d: d.score[0] if d.score else 0)
-        box = best.location_data.relative_bounding_box
-        x = max(0, int(box.xmin * w))
-        y = max(0, int(box.ymin * h))
-        bw = min(w - x, int(box.width * w))
-        bh = min(h - y, int(box.height * h))
-        ratio = (bw * bh) / float(w * h)
-        center = ((x + bw / 2) / w, (y + bh / 2) / h)
-        return FaceResult(True, float(best.score[0]), (x, y, bw, bh), center, ratio)
+        faces: list[FaceResult] = []
+        for detection in detections:
+            box = detection.location_data.relative_bounding_box
+            x = max(0, int(box.xmin * w))
+            y = max(0, int(box.ymin * h))
+            bw = min(w - x, int(box.width * w))
+            bh = min(h - y, int(box.height * h))
+            if bw <= 0 or bh <= 0:
+                continue
+            ratio = (bw * bh) / float(w * h)
+            center = ((x + bw / 2) / w, (y + bh / 2) / h)
+            faces.append(FaceResult(True, float(detection.score[0] if detection.score else 0.0), (x, y, bw, bh), center, ratio))
+        return faces
 
     def _detect_face_haar(self, frame_bgr: np.ndarray) -> FaceResult:
+        faces = self._detect_faces_haar(frame_bgr)
+        if not faces:
+            return FaceResult(False)
+        return max(faces, key=lambda face: face.ratio)
+
+    def _detect_faces_haar(self, frame_bgr: np.ndarray) -> list[FaceResult]:
         h, w = frame_bgr.shape[:2]
         gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
         cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
         faces = cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=4, minSize=(48, 48))
         if len(faces) == 0:
-            return FaceResult(False)
-        x, y, bw, bh = max(faces, key=lambda b: b[2] * b[3])
-        ratio = (bw * bh) / float(w * h)
-        return FaceResult(True, 0.65, (int(x), int(y), int(bw), int(bh)), ((x + bw / 2) / w, (y + bh / 2) / h), ratio)
+            return []
+        results = []
+        for x, y, bw, bh in faces:
+            ratio = (bw * bh) / float(w * h)
+            results.append(FaceResult(True, 0.65, (int(x), int(y), int(bw), int(bh)), ((x + bw / 2) / w, (y + bh / 2) / h), ratio))
+        return results
 
 
 def normalize_face_ratio(face_ratio: float) -> float:

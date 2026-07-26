@@ -14,4 +14,7 @@ storage/clips/*
 storage/outputs/*
 storage/projects/*
 storage/knowledge_base/*
+storage/tools/*
+hyperframes/**/node_modules/
+hyperframes/**/dist/
 !storage/**/.gitkeep

@@ -25,6 +25,8 @@ def build_timeline_quality_report(timeline: dict[str, Any], source_names: list[s
     music_picture = _music_picture_report(items)
     slow_motion = _slow_motion_report(items)
     top_source_family_share = max(family_usage.values(), default=0) / max(1, total_items)
+    template_id = str((timeline.get("template_profile") or {}).get("template_id") or "")
+    template_quality = _template_quality_report(template_id, items)
 
     warnings: list[str] = []
     if available_sources > 1 and unique_sources < available_sources:
@@ -50,6 +52,7 @@ def build_timeline_quality_report(timeline: dict[str, Any], source_names: list[s
     if music_picture["weak_section_overcut_count"] > 1:
         warnings.append("Intro/outro uses too many heavy cuts or effects.")
     warnings.extend(slow_motion["warnings"])
+    warnings.extend(template_quality.get("warnings", []))
 
     return {
         "total_items": total_items,
@@ -69,9 +72,93 @@ def build_timeline_quality_report(timeline: dict[str, Any], source_names: list[s
         "music_picture_score": music_picture["score"],
         "music_picture": music_picture,
         "slow_motion": slow_motion,
+        "template_quality": template_quality,
         "raw_clip_duration_sum": total_duration,
         "warnings": warnings,
     }
+
+
+def _template_quality_report(template_id: str, items: list[dict[str, Any]]) -> dict[str, Any]:
+    if template_id != "contrast_special":
+        return {"template_id": template_id, "status": "not_applicable"}
+
+    bridge_indexes = [index for index, item in enumerate(items) if item.get("transition") == "zoom_spin_flash"]
+    non_hard_transitions = [
+        {"index": index, "transition": item.get("transition")}
+        for index, item in enumerate(items)
+        if item.get("transition") not in {None, "", "hard_cut"}
+    ]
+    roles = [str(item.get("source_role") or "") for item in items]
+    reveal_seen = False
+    cross_interleave_indexes = []
+    for index, role in enumerate(roles):
+        if role.startswith("second_upload"):
+            reveal_seen = True
+        elif reveal_seen and role.startswith("first_upload"):
+            cross_interleave_indexes.append(index)
+
+    duration_violations = []
+    for index, item in enumerate(items):
+        duration = _item_output_duration(item)
+        if duration < 0.65 - 0.01 or duration > 1.8 + 0.01:
+            duration_violations.append({"index": index, "duration": duration})
+
+    bridge_durations = [
+        float((items[index].get("transition_instruction") or {}).get("duration") or 0)
+        for index in bridge_indexes
+    ]
+    bridge_duration_compliant = bool(bridge_durations) and all(0.58 <= duration <= 0.68 for duration in bridge_durations)
+    setup_durations = [
+        _item_output_duration(item)
+        for item in items
+        if str(item.get("source_role") or "").startswith("first_upload")
+    ]
+    setup_average = round(sum(setup_durations) / max(1, len(setup_durations)), 3)
+    caption_indexes = [index for index, item in enumerate(items) if str(item.get("caption") or "").strip()]
+
+    warnings = []
+    if len(bridge_indexes) != 1:
+        warnings.append("Contrast Special requires exactly one zoom_spin_flash bridge.")
+    if len(non_hard_transitions) != 1:
+        warnings.append("Contrast Special contains extra non-hard-cut transitions outside the single bridge.")
+    if cross_interleave_indexes:
+        warnings.append("Setup material appears after reveal material; A/B source families are interleaved.")
+    if duration_violations:
+        warnings.append("Contrast Special contains shots outside the 0.65-1.8 second range.")
+    if not bridge_duration_compliant:
+        warnings.append("Contrast bridge duration is outside the required 0.58-0.68 second range.")
+    if caption_indexes:
+        warnings.append("Contrast Special must not contain captions.")
+
+    return {
+        "template_id": template_id,
+        "knowledge_version": "contrast-special.part1.v1",
+        "status": "pass" if not warnings else "review_required",
+        "bridge_count": len(bridge_indexes),
+        "bridge_indexes": bridge_indexes,
+        "bridge_durations": bridge_durations,
+        "bridge_duration_compliant": bridge_duration_compliant,
+        "non_hard_transitions": non_hard_transitions,
+        "cross_interleave_indexes": cross_interleave_indexes,
+        "shot_duration_violations": duration_violations,
+        "setup_average_shot_duration": setup_average,
+        "caption_indexes": caption_indexes,
+        "pending_multimodal_checks": [
+            "same_subject_across_a_b",
+            "childhood_identity_recognizable",
+            "reveal_has_multiple_action_peaks",
+            "setup_saturation_below_reveal",
+            "gaze_or_pose_anchor_quality",
+        ],
+        "warnings": warnings,
+    }
+
+
+def _item_output_duration(item: dict[str, Any]) -> float:
+    if item.get("output_start") is not None and item.get("output_end") is not None:
+        return round(max(0.0, float(item["output_end"]) - float(item["output_start"])), 3)
+    source_duration = max(0.0, float(item.get("end", 0)) - float(item.get("start", 0)))
+    return round(source_duration / max(0.2, float(item.get("speed", 1.0) or 1.0)), 3)
 
 
 def _source_family(source: str) -> str:

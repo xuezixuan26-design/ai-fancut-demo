@@ -18,6 +18,8 @@ def ensure_storage() -> None:
         "clips",
         "outputs",
         "projects",
+        "transition_assets",
+        "tools",
     ]:
         (settings.storage_dir / name).mkdir(parents=True, exist_ok=True)
 

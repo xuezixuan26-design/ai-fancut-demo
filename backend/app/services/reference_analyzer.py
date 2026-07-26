@@ -115,7 +115,7 @@ def analyze_reference_video(path: Path) -> dict:
     return style
 
 
-def default_style_template(name: str = "korean_cool_white") -> dict:
+def default_style_template(name: str = "contrast_special") -> dict:
     templates = {
         "divine_beat": {
             "avg_shot_duration": 1.0,
@@ -278,38 +278,46 @@ def default_style_template(name: str = "korean_cool_white") -> dict:
             },
         },
         "contrast_special": {
-            "avg_shot_duration": 1.05,
-            "cut_density": "high",
+            "avg_shot_duration": 1.2,
+            "cut_density": "medium",
             "closeup_ratio": 0.58,
             "dominant_shot": "medium_closeup",
             "dominant_position": "center",
             "layout_profile": "two_source_contrast_reveal",
             "color_grade": "contrast_split_beauty",
-            "transition_style": ["soft_wash", "zoom_burst", "spin_blur", "whip_flash", "glow_flash"],
-            "motion_style": ["slow_zoom", "snap_zoom", "slow_motion"],
+            "transition_style": ["hard_cut", "zoom_spin_flash", "glow_flash"],
+            "motion_style": ["slow_zoom", "contrast_zoom_spin_bridge", "snap_zoom", "slow_motion"],
             "caption_style": "minimal_or_none",
-            "recommended_duration": 18,
-            "opening_pattern": "first_source_setup",
-            "climax_pattern": "second_source_reveal",
-            "motion_profile": "contrast_push_rebound",
+            "recommended_duration": 12,
+            "opening_pattern": "first_upload_childhood_setup",
+            "climax_pattern": "second_upload_stage_reveal",
+            "motion_profile": "one_bridge_time_jump",
             "caption_frequency": "low",
             "effect_intensity": "strong",
             "edit_profile": "contrast_two_video",
             "structure_template": [
-                {"section": "setup_a", "range": [0.0, 0.34], "goal": "Use first source family as baseline/setup with steadier motion."},
-                {"section": "contrast_bridge", "range": [0.34, 0.46], "goal": "Use zoom/spin/flash bridge to announce the contrast turn."},
-                {"section": "reveal_b", "range": [0.46, 0.84], "goal": "Use second source family as stronger reveal/highlight."},
-                {"section": "memory_lock", "range": [0.84, 1.0], "goal": "End on the strongest B-side face or upper-body highlight."},
+                {"section": "setup_childhood", "range": [0.0, 0.44], "goal": "Use first uploaded video only as childhood/past setup."},
+                {"section": "time_jump_bridge", "range": [0.44, 0.5], "goal": "Use one zoom/spin/flash transition to create time-jump contrast."},
+                {"section": "stage_reveal", "range": [0.5, 0.9], "goal": "Use second uploaded video only as grown-up stage reveal."},
+                {"section": "memory_lock", "range": [0.9, 1.0], "goal": "Hold the strongest stage frame briefly."},
             ],
             "source_policy": {
                 "requires_source_families": 2,
-                "family_a_range": [0.0, 0.42],
-                "family_b_range": [0.42, 1.0],
-                "max_family_share": 0.62,
+                "family_a_role": "first_upload_setup",
+                "family_b_role": "second_upload_reveal",
+                "respect_upload_order": True,
+                "forbid_interleaving": True,
             },
         },
     }
-    return apply_template_profile(templates.get(name, templates["korean_cool_white"]) | {"template": name}, name)
+    base_aliases = {
+        "god_face_beat": "divine_beat",
+        "korean_cold_white": "korean_cool_white",
+        "cinema_mood": "cinematic",
+        "high_energy_outfit_change": "stage",
+    }
+    base_name = base_aliases.get(name, name)
+    return apply_template_profile(templates.get(base_name, templates["contrast_special"]) | {"template": name}, name)
 
 
 def _shot_size(face_ratio: float) -> str:

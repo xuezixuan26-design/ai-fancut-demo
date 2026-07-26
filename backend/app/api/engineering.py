@@ -4,6 +4,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 from app.models.schemas import (
+    CodexExpressionExportRequest,
+    CodexExpressionImportRequest,
     ContextCompressRequest,
     CriticRequest,
     FrameAnalyzeRequest,
@@ -12,6 +14,13 @@ from app.models.schemas import (
     HarnessRunRequest,
     HarnessScoreRequest,
     ProjectRequest,
+    RagStageContextRequest,
+)
+from app.services.codex_expression_review import (
+    export_codex_expression_pack,
+    expression_contact_sheet_path,
+    expression_manifest_path,
+    import_codex_expression_labels,
 )
 from app.services.context_compressor import compress_project_context
 from app.services.edit_critic import critique_project_edit, revise_timeline_from_critic
@@ -26,6 +35,7 @@ from app.services.hyperframes_exporter import (
 from app.services.knowledge_base import build_knowledge_base_summary
 from app.services.project_store import get_project
 from app.services.project_store import save_project
+from app.services.rag_architecture import build_rag_architecture_summary, retrieve_stage_rag_context
 from app.utils.file_utils import project_asset_dir, project_dir
 from app.utils.json_utils import read_json
 
@@ -53,6 +63,33 @@ def context_summary(project_id: str):
 def kb_summary(compressed: bool = False):
     try:
         return build_knowledge_base_summary(compressed=compressed)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/rag/architecture")
+def rag_architecture():
+    return build_rag_architecture_summary()
+
+
+@router.post("/rag/stage-context")
+def rag_stage_context(req: RagStageContextRequest):
+    try:
+        state = get_project(req.project_id)
+        style_template = (
+            req.style_template
+            or (state.reference_style or {}).get("template_profile_id")
+            or (state.reference_style or {}).get("template")
+            or (state.reference_style or {}).get("retrieved_preferred_style")
+        )
+        return retrieve_stage_rag_context(
+            project_id=req.project_id,
+            stage=req.stage,
+            style_template=style_template,
+            candidate_clips=state.candidate_clips,
+            beats=state.beats or {},
+            target_duration=req.target_duration,
+        )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -158,10 +195,14 @@ def hyperframes_manifest(project_id: str):
 @router.get("/hyperframes/asset/{project_id}/{filename}")
 def hyperframes_asset(project_id: str, filename: str):
     path = visual_asset_path(project_id, filename).resolve()
-    base = project_asset_dir("raw_videos", project_id).resolve()
-    if base not in path.parents or not path.exists() or path.suffix.lower() not in {".mp4", ".mov", ".m4v"}:
+    allowed_bases = {
+        project_asset_dir("raw_videos", project_id).resolve(),
+        project_asset_dir("bgm", project_id).resolve(),
+    }
+    allowed_suffixes = {".mp4", ".mov", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg"}
+    if not any(base in path.parents for base in allowed_bases) or not path.exists() or path.suffix.lower() not in allowed_suffixes:
         raise HTTPException(status_code=404, detail="Visual layer asset not found")
-    return FileResponse(path, media_type="video/mp4")
+    return FileResponse(path)
 
 
 @router.post("/critic/run")
@@ -198,5 +239,40 @@ def analyze_frames(req: FrameAnalyzeRequest):
             sample_limit=req.sample_limit,
             use_ai=req.use_ai,
         )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/codex/expression/export")
+def export_codex_expression(req: CodexExpressionExportRequest):
+    try:
+        state = get_project(req.project_id)
+        return export_codex_expression_pack(state, req.limit, req.review_mode)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/codex/expression/contact-sheet/{project_id}")
+def codex_expression_contact_sheet(project_id: str):
+    path = expression_contact_sheet_path(project_id)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Codex expression contact sheet not found")
+    return FileResponse(path, media_type="image/jpeg")
+
+
+@router.get("/codex/expression/manifest/{project_id}")
+def codex_expression_manifest(project_id: str):
+    manifest = read_json(expression_manifest_path(project_id))
+    if not manifest:
+        raise HTTPException(status_code=404, detail="Codex expression manifest not found")
+    return manifest
+
+
+@router.post("/codex/expression/import")
+def import_codex_expression(req: CodexExpressionImportRequest):
+    try:
+        state = get_project(req.project_id)
+        labels = [label.model_dump() for label in req.labels]
+        return import_codex_expression_labels(state, labels)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

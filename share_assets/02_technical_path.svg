@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#F7FAFA"/>
+  <text x="72" y="92" font-family="Microsoft YaHei, Arial, sans-serif" font-size="44" font-weight="700" fill="#17282F">技术路径：可执行的 AI 剪辑流水线</text>
+  <text x="72" y="136" font-family="Microsoft YaHei, Arial, sans-serif" font-size="22" fill="#5C6B70">从输入资产，到镜头理解、节拍规划、模板执行、质检和渲染</text>
+  <g font-family="Microsoft YaHei, Arial, sans-serif" font-size="18">
+    <g transform="translate(80 230)">
+      <rect width="230" height="130" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="46" font-size="25" font-weight="700" fill="#203039">资产接入</text>
+      <text x="24" y="82" fill="#53646B">视频 / BGM / 参考片</text>
+      <text x="24" y="108" fill="#748388">每次生成独立项目</text>
+    </g>
+    <path d="M330 295 L390 295" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M380 284 L394 295 L380 306" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(414 230)">
+      <rect width="230" height="130" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="46" font-size="25" font-weight="700" fill="#203039">素材解析</text>
+      <text x="24" y="82" fill="#53646B">人脸 / 景别 / 清晰度</text>
+      <text x="24" y="108" fill="#748388">候选镜头池</text>
+    </g>
+    <path d="M664 295 L724 295" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M714 284 L728 295 L714 306" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(748 230)">
+      <rect width="230" height="130" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="46" font-size="25" font-weight="700" fill="#203039">节拍分析</text>
+      <text x="24" y="82" fill="#53646B">强拍 / Drop / 能量</text>
+      <text x="24" y="108" fill="#748388">Timeline 锚点</text>
+    </g>
+    <path d="M998 295 L1058 295" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M1048 284 L1062 295 L1048 306" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(1082 230)">
+      <rect width="270" height="130" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="46" font-size="25" font-weight="700" fill="#203039">Skill 执行</text>
+      <text x="24" y="82" fill="#53646B">Slot / 打分 / 运镜 / 调色</text>
+      <text x="24" y="108" fill="#748388">生成可渲染 timeline</text>
+    </g>
+    <g transform="translate(250 520)">
+      <rect width="300" height="130" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="46" font-size="25" font-weight="700" fill="#203039">Harness 质检</text>
+      <text x="24" y="82" fill="#53646B">模板合规评分</text>
+      <text x="24" y="108" fill="#748388">识别问题与修复建议</text>
+    </g>
+    <path d="M570 585 L690 585" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M680 574 L694 585 L680 596" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(714 520)">
+      <rect width="300" height="130" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="46" font-size="25" font-weight="700" fill="#203039">FFmpeg 渲染</text>
+      <text x="24" y="82" fill="#53646B">转场 / 运镜 / 调色</text>
+      <text x="24" y="108" fill="#748388">输出 mp4 与历史版本</text>
+    </g>
+    <path d="M875 372 C875 455 660 455 462 520" fill="none" stroke="#A9B9BC" stroke-width="3" stroke-dasharray="10 10"/>
+    <text x="922" y="444" font-size="17" fill="#748388">质量反馈闭环</text>
+  </g>
+</svg>

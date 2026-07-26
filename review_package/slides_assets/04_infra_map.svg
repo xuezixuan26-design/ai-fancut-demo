@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#F7FAFA"/>
+  <text x="72" y="92" font-family="Microsoft YaHei, Arial, sans-serif" font-size="44" font-weight="700" fill="#17282F">Infra 使用与解决的问题</text>
+  <text x="72" y="136" font-family="Microsoft YaHei, Arial, sans-serif" font-size="22" fill="#5C6B70">Demo 不是单点模型调用，而是一套围绕剪辑生产的基础设施组合</text>
+  <g font-family="Microsoft YaHei, Arial, sans-serif">
+    <g transform="translate(86 218)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">React + Vite 前端</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：低成本演示、上传、预览、模板选择</text>
+      <text x="24" y="112" font-size="17" fill="#748388">面向评审：让用户路径可见</text>
+    </g>
+    <g transform="translate(526 218)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">FastAPI Backend</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：任务编排、项目隔离、接口契约</text>
+      <text x="24" y="112" font-size="17" fill="#748388">每次生成独立 projectId</text>
+    </g>
+    <g transform="translate(966 218)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">OpenCV / 音频分析</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：镜头候选、画质、人脸、节拍结构</text>
+      <text x="24" y="112" font-size="17" fill="#748388">把素材变成可规划数据</text>
+    </g>
+    <g transform="translate(86 440)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">Skill / Knowledge Base</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：垂类经验结构化与复用</text>
+      <text x="24" y="112" font-size="17" fill="#748388">模板规则可迭代、可解释</text>
+    </g>
+    <g transform="translate(526 440)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">Harness</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：生成质量不可控、问题难定位</text>
+      <text x="24" y="112" font-size="17" fill="#748388">评分、诊断、失败修复</text>
+    </g>
+    <g transform="translate(966 440)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">FFmpeg Renderer</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：可落地渲染与版本保存</text>
+      <text x="24" y="112" font-size="17" fill="#748388">输出 mp4 / 历史版本 / 下载</text>
+    </g>
+    <g transform="translate(306 662)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">HyperFrames（近期接入）</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：更复杂的特效、包装、转场表达</text>
+      <text x="24" y="112" font-size="17" fill="#748388">适合舞台变装与高光包装</text>
+    </g>
+    <g transform="translate(746 662)">
+      <rect width="390" height="148" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <text x="24" y="44" font-size="25" font-weight="700" fill="#203039">项目存储 / 版本管理</text>
+      <text x="24" y="82" font-size="18" fill="#53646B">解决：复盘、追踪、演示稳定性</text>
+      <text x="24" y="112" font-size="17" fill="#748388">输入、timeline、输出可回看</text>
+    </g>
+  </g>
+</svg>

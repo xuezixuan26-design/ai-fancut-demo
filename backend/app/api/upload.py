@@ -1,21 +1,25 @@
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from app.services.project_store import get_or_create_project, save_project
+from app.services.project_store import create_project, get_or_create_project, save_project
 from app.utils.file_utils import AUDIO_EXTS, VIDEO_EXTS, project_asset_dir, save_upload
 
 router = APIRouter(prefix="/upload", tags=["upload"])
 
 
 @router.post("/videos")
-async def upload_videos(project_id: str | None = Form(default=None), files: list[UploadFile] = File(...)):
+async def upload_videos(
+    project_id: str | None = Form(default=None),
+    replace: bool = Form(default=False),
+    files: list[UploadFile] = File(...),
+):
     try:
-        state = get_or_create_project(project_id)
+        state = create_project() if replace else get_or_create_project(project_id)
         folder = project_asset_dir("raw_videos", state.project_id)
         saved = []
         for file in files:
             path = await save_upload(file, folder, VIDEO_EXTS)
             saved.append(path.name)
-        existing = [name for name in state.videos if (folder / name).exists()]
+        existing = [] if replace else [name for name in state.videos if (folder / name).exists()]
         state.videos = [*existing, *saved]
         _reset_generated_state(state, clear_material_analysis=True)
         state.status = "videos_uploaded"

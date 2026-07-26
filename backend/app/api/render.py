@@ -5,6 +5,7 @@ from app.models.schemas import EnhanceRequest, RenderRequest
 from app.services.capcut_exporter import build_capcut_actions
 from app.services.project_store import get_project, save_project
 from app.services.render_history import archive_render_output, load_render_history, render_history_video_path
+from app.services.render_capability import validate_render_plan
 from app.services.video_enhancer import enhance_video, topaz_available
 from app.services.video_renderer import render_video
 from app.utils.file_utils import cleanup_project_sources, project_asset_dir
@@ -19,6 +20,9 @@ def render(req: RenderRequest, background_tasks: BackgroundTasks):
         state = get_project(req.project_id)
         if not state.timeline:
             raise ValueError("Timeline not generated")
+        state.timeline, preflight = validate_render_plan(state.timeline, engine="ffmpeg")
+        if preflight.get("status") == "blocked":
+            raise ValueError(f"Render preflight blocked the job: {preflight.get('issues')}")
         state.status = "rendering"
         state.progress = 85
         state.enhanced_output = None
@@ -116,7 +120,12 @@ def output(project_id: str):
     output_path = project_asset_dir("outputs", project_id) / "output.mp4"
     if not output_path.exists():
         raise HTTPException(status_code=404, detail="Output not found")
-    return FileResponse(output_path, media_type="video/mp4", filename=f"{project_id}_fancut.mp4")
+    return FileResponse(
+        output_path,
+        media_type="video/mp4",
+        filename=f"{project_id}_fancut.mp4",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
 
 
 @router.get("/render/history/{project_id}")
@@ -133,7 +142,12 @@ def render_history_output(project_id: str, version: int):
         output_path = render_history_video_path(project_id, version)
         if not output_path.exists():
             raise FileNotFoundError(f"Archived output not found: {output_path}")
-        return FileResponse(output_path, media_type="video/mp4", filename=f"{project_id}_fancut_v{version:03d}.mp4")
+        return FileResponse(
+            output_path,
+            media_type="video/mp4",
+            filename=f"{project_id}_fancut_v{version:03d}.mp4",
+            headers={"Cache-Control": "no-store, max-age=0"},
+        )
     except Exception as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -143,7 +157,12 @@ def enhanced_output(project_id: str):
     output_path = project_asset_dir("outputs", project_id) / "enhanced_output.mp4"
     if not output_path.exists():
         raise HTTPException(status_code=404, detail="Enhanced output not found")
-    return FileResponse(output_path, media_type="video/mp4", filename=f"{project_id}_fancut_hq.mp4")
+    return FileResponse(
+        output_path,
+        media_type="video/mp4",
+        filename=f"{project_id}_fancut_hq.mp4",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
 
 
 @router.get("/capcut/actions/{project_id}")

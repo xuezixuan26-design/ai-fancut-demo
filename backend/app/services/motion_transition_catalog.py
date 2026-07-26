@@ -122,8 +122,21 @@ TRANSITION_CATALOG: dict[str, dict[str, Any]] = {
     "whip_flash": {"type": "运镜联动转场-急速模糊甩动转场", "duration": 0.22, "strength": 8, "blur": True, "light": True},
 }
 
+TRANSITION_CATALOG.update(
+    {
+        "instant_zoom": {"type": "运镜联动转场-瞬时缩放硬切", "duration": 0.08, "strength": 3, "blur": False, "light": True},
+    }
+)
+
 CAMERA_MOTION_CATALOG.update(
     {
+        "micro_align": {
+            "mode": "帧级微位移微缩放校准",
+            "category": "keyframe_camera",
+            "keyframes": [{"t": 0.0, "x": 0.0, "y": 0.0, "scale": 1.0}, {"t": 1.0, "x": 0.0, "y": 0.0, "scale": 1.02}],
+            "blur": False,
+            "default_strength": 2,
+        },
         "slow_motion_glow": {
             "mode": "缓慢推进",
             "category": "keyframe_camera",
@@ -137,6 +150,36 @@ CAMERA_MOTION_CATALOG.update(
             "keyframes": [{"t": 0.0, "scale": 1.04}, {"t": 0.45, "scale": 1.12}, {"t": 1.0, "scale": 1.06}],
             "blur": True,
             "default_strength": 4,
+        },
+    }
+)
+
+
+TRANSITION_CATALOG.update(
+    {
+        "zoom_spin_flash": {
+            "type": "contrast_transition-zoom_spin_flash",
+            "duration": 0.62,
+            "strength": 9,
+            "blur": True,
+            "light": True,
+        },
+    }
+)
+
+
+CAMERA_MOTION_CATALOG.update(
+    {
+        "contrast_zoom_spin_bridge": {
+            "mode": "contrast_camera-zoom_spin_bridge",
+            "category": "effect_camera",
+            "keyframes": [
+                {"t": 0.0, "scale": 1.0, "rotate": 0},
+                {"t": 0.45, "scale": 1.34, "rotate": 7},
+                {"t": 1.0, "scale": 1.08, "rotate": 0},
+            ],
+            "blur": True,
+            "default_strength": 8,
         },
     }
 )

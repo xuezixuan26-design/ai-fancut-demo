@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import analyze, engineering, render, timeline, upload
+from app.api import analyze, engineering, render, timeline, transitions, upload
 from app.config import settings
 from app.services.project_store import create_project, get_latest_project, get_project
 from app.utils.file_utils import ensure_storage
@@ -22,6 +22,7 @@ app.include_router(analyze.router, prefix=settings.api_prefix)
 app.include_router(timeline.router, prefix=settings.api_prefix)
 app.include_router(render.router, prefix=settings.api_prefix)
 app.include_router(engineering.router, prefix=settings.api_prefix)
+app.include_router(transitions.router, prefix=settings.api_prefix)
 
 
 @app.get("/health")

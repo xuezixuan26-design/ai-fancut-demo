@@ -19,9 +19,10 @@ export function defaultApiBase() {
   return import.meta.env.VITE_API_BASE || "";
 }
 
-export async function uploadFiles(path: string, files: File[], projectId?: string) {
+export async function uploadFiles(path: string, files: File[], projectId?: string, options?: { replace?: boolean }) {
   const form = new FormData();
   if (projectId) form.append("project_id", projectId);
+  if (options?.replace) form.append("replace", "true");
   files.forEach((file) => form.append(path.includes("videos") ? "files" : "file", file));
   const res = await fetch(`${configuredApiBase()}${path}`, { method: "POST", body: form });
   if (!res.ok) throw new Error(await readError(res));

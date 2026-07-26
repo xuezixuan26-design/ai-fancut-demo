@@ -1024,5 +1024,88 @@
       "是否避免长时间展示缺陷",
       "是否选择了更适合的低风险风格"
     ]
+  },
+  {
+    "skill_id": "idol_stage_outfit_switch",
+    "skill_name": "爱豆舞台变装",
+    "type": "template",
+    "goal": "多套舞台素材按同动作、同姿态、不同造型进行卡点变装混剪。",
+    "applies_when": [
+      "有2段以上不同舞台或不同造型素材",
+      "所有素材主体为同一爱豆",
+      "素材中存在动作峰值、pose hit、转身、抬手、甩头等可匹配动作"
+    ],
+    "preferred_assets": [
+      "半身或全身舞台镜头",
+      "同动作定点pose",
+      "动作峰值帧",
+      "服装颜色或造型差异明显",
+      "人物主体居中且身体完整"
+    ],
+    "avoid_assets": [
+      "糊脸",
+      "重度遮挡",
+      "极端远景",
+      "观众镜头",
+      "静止空镜",
+      "无服装差异的重复素材"
+    ],
+    "scoring_rules": {
+      "pose_similarity": 0.4,
+      "outfit_diff_score": 0.25,
+      "subject_integral_score": 0.2,
+      "composition_consist_score": 0.15
+    },
+    "timeline_rules": {
+      "duration": [
+        12.0,
+        22.0
+      ],
+      "sections": [
+        "opening_setup",
+        "first_switch",
+        "climax_switches",
+        "ending_memory"
+      ],
+      "min_switch_interval_sec": 2.2,
+      "single_switch_when_source_count_is_2": true
+    },
+    "transition_rules": {
+      "preferred": [
+        "hard_cut",
+        "flash_white",
+        "flash_black",
+        "push_pull_bridge",
+        "whip_blur"
+      ],
+      "forbidden": [
+        "crossfade",
+        "soft_wash",
+        "long_mask_reveal"
+      ],
+      "hyperframes_enabled": true
+    },
+    "tool_actions": [
+      "full_frame_struct_annotation",
+      "material_filter",
+      "pose_matching",
+      "outfit_feature_extract",
+      "score_switch_candidates",
+      "build_outfit_switch_timeline",
+      "run_outfit_harness"
+    ],
+    "fallback_rules": [
+      "同动作不足时放宽pose阈值到0.6并启用短闪白遮盖",
+      "仍不足时回落到神颜卡点",
+      "只有2段素材时只保留1次变装",
+      "服装差异不足时减少连续变装次数"
+    ],
+    "self_review": [
+      "变装点是否贴强拍",
+      "动作姿态是否连续",
+      "服装差异是否明显",
+      "主体是否完整清晰",
+      "是否滥用长转场"
+    ]
   }
 ]

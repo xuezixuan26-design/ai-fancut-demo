@@ -16,6 +16,8 @@ const L = {
   runCritic: "\u5ba1\u7247",
   reviseTimeline: "\u81ea\u52a8\u6539\u7a3f v2",
   exportVisualLayers: "\u89c6\u89c9\u5305\u88c5",
+  exportExpressionPack: "Codex\u8868\u60c5\u5305",
+  exportOutfitPack: "Codex\u53d8\u88c5\u52a8\u4f5c\u5305",
   framePlaceholder: "\u62bd\u5e27\u76ee\u5f55",
   feedbackPlaceholder:
     "\u53ef\u9009\uff1a\u8bb0\u5f55\u8fd9\u6b21\u4e0d\u6ee1\u610f\u6216\u504f\u597d\u7684\u53cd\u9988\uff0c\u4f8b\u5982\u6548\u679c\u91cd\u590d\u3001\u7247\u6bb5\u91cd\u590d\u3001\u97f3\u4e50\u5361\u70b9\u66f4\u514b\u5236\u3002",
@@ -56,6 +58,22 @@ const L = {
 
 type Props = { projectId?: string; busy?: boolean };
 
+type ExpressionPack = {
+  contact_sheet_url?: string;
+  manifest_url?: string;
+  frames?: { frame_id: string; index: number; video: string; timestamp: number }[];
+  instructions?: string[];
+  codex_review_prompt?: string;
+  label_import_template?: Record<string, unknown>[];
+};
+
+type ExpressionImportResult = {
+  updated_frames?: number;
+  candidate_clip_count?: number;
+  expression_tag_counts?: Record<string, number>;
+  action_group_counts?: Record<string, number>;
+};
+
 type HarnessExplanation = {
   why_good?: string[];
   why_risky?: string[];
@@ -69,6 +87,15 @@ type HarnessRun = {
   edit_profile?: string;
   score: number;
   preview_url?: string;
+  template_assessment?: {
+    template_focus?: string;
+    template_score?: number;
+    generic_score?: number;
+    readiness?: string;
+    hard_gates?: { status?: string; failures?: string[]; warnings?: string[] };
+    dimensions?: { id?: string; label?: string; score?: number; status?: string; weight?: number }[];
+    next_actions?: string[];
+  };
   explanation?: HarnessExplanation;
   human_feedback?: { human_score?: number };
   quality_report?: {
@@ -261,6 +288,9 @@ export function EngineeringPanel({ projectId, busy }: Props) {
   const [promoteResult, setPromoteResult] = useState<PromoteResult | null>(null);
   const [renderResult, setRenderResult] = useState<RenderResult | null>(null);
   const [visualExport, setVisualExport] = useState<VisualLayerExport | null>(null);
+  const [expressionPack, setExpressionPack] = useState<ExpressionPack | null>(null);
+  const [expressionLabelsJson, setExpressionLabelsJson] = useState("");
+  const [expressionImportResult, setExpressionImportResult] = useState<ExpressionImportResult | null>(null);
   const [criticReport, setCriticReport] = useState<CriticReport | null>(null);
   const [revisionResult, setRevisionResult] = useState<RevisionResult | null>(null);
   const [working, setWorking] = useState(false);
@@ -366,6 +396,34 @@ export function EngineeringPanel({ projectId, busy }: Props) {
     });
   }
 
+  async function exportExpressionPack() {
+    if (!projectId) return;
+    await runAction(async () => {
+      const pack = (await postJson("/api/codex/expression/export", { project_id: projectId, limit: 24, review_mode: "expression" })) as ExpressionPack;
+      setExpressionPack(pack);
+      setExpressionLabelsJson(JSON.stringify({ labels: pack.label_import_template || [] }, null, 2));
+    });
+  }
+
+  async function exportOutfitPack() {
+    if (!projectId) return;
+    await runAction(async () => {
+      const pack = (await postJson("/api/codex/expression/export", { project_id: projectId, limit: 32, review_mode: "outfit_change" })) as ExpressionPack;
+      setExpressionPack(pack);
+      setExpressionLabelsJson(JSON.stringify({ labels: pack.label_import_template || [] }, null, 2));
+    });
+  }
+
+  async function importExpressionLabels() {
+    if (!projectId) return;
+    await runAction(async () => {
+      const parsed = JSON.parse(expressionLabelsJson || "{}") as { labels?: unknown[] } | unknown[];
+      const labels = Array.isArray(parsed) ? parsed : parsed.labels || [];
+      const result = (await postJson("/api/codex/expression/import", { project_id: projectId, labels })) as ExpressionImportResult;
+      setExpressionImportResult(result);
+    });
+  }
+
   return (
     <section className="widePanel engineeringPanel">
       <div className="panelHeader">
@@ -402,6 +460,14 @@ export function EngineeringPanel({ projectId, busy }: Props) {
           <button className="iconButton" disabled={disabled} onClick={exportVisualLayers}>
             <Clapperboard size={16} />
             {L.exportVisualLayers}
+          </button>
+          <button className="iconButton" disabled={disabled} onClick={exportExpressionPack}>
+            <Images size={16} />
+            {L.exportExpressionPack}
+          </button>
+          <button className="iconButton" disabled={disabled} onClick={exportOutfitPack}>
+            <Images size={16} />
+            {L.exportOutfitPack}
           </button>
           <button className="iconButton" disabled={working} onClick={() => runAction(async () => setKbSummary((await getJson("/api/kb/summary?compressed=true")) as KbSummary))}>
             <Database size={16} />
@@ -441,6 +507,33 @@ export function EngineeringPanel({ projectId, busy }: Props) {
       </div>
 
       <div className="visualWorkbench">
+        {expressionPack && (
+          <div className="noticeBox">
+            <strong>Codex 表情复审包已生成</strong>
+            <p>帧数：{expressionPack.frames?.length || 0}。打开拼图后发给我，我会按编号标注表情、动作名、视角、景别和造型签名。</p>
+            <div className="linkRow">
+              {expressionPack.contact_sheet_url ? <a href={apiUrl(expressionPack.contact_sheet_url)} target="_blank" rel="noreferrer">打开 contact sheet</a> : null}
+              {expressionPack.manifest_url ? <a href={apiUrl(expressionPack.manifest_url)} target="_blank" rel="noreferrer">打开 manifest</a> : null}
+            </div>
+          </div>
+        )}
+        {expressionPack && (
+          <div className="codexReviewBox">
+            <label>Codex review prompt</label>
+            <textarea readOnly value={expressionPack.codex_review_prompt || ""} />
+            <label>Paste reviewed labels JSON</label>
+            <textarea value={expressionLabelsJson} onChange={(event) => setExpressionLabelsJson(event.target.value)} />
+            <button className="iconButton" disabled={working || !expressionLabelsJson.trim()} onClick={importExpressionLabels}>
+              <Send size={16} />
+              Import labels
+            </button>
+            {expressionImportResult ? (
+              <p>
+                Updated {expressionImportResult.updated_frames || 0} frames / candidates {expressionImportResult.candidate_clip_count || 0}
+              </p>
+            ) : null}
+          </div>
+        )}
         <div className="visualHeader">
           <div>
             <h3>{L.visualTitle}</h3>
@@ -516,6 +609,26 @@ export function EngineeringPanel({ projectId, busy }: Props) {
                       <em>{fixText(run.evidence?.inputs?.aspect_ratio || "")}</em>
                     </div>
                   </div>
+                  {run.template_assessment ? (
+                    <div className="templateAssessmentBox">
+                      <span>Template Assessment</span>
+                      <p>
+                        {fixText(run.template_assessment.readiness)} / template {fmt(run.template_assessment.template_score, 1)} / generic {fmt(run.template_assessment.generic_score, 1)}
+                      </p>
+                      <small>{fixText(run.template_assessment.template_focus)}</small>
+                      <div>
+                        {(run.template_assessment.dimensions || [])
+                          .slice()
+                          .sort((a, b) => (a.score || 0) - (b.score || 0))
+                          .slice(0, 3)
+                          .map((item) => (
+                            <em key={item.id || item.label}>
+                              {fixText(item.label || item.id)} {fmt(item.score, 0)}
+                            </em>
+                          ))}
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="chipBlock">
                     <span>Evidence</span>
                     <div>

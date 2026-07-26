@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#F7FAFA"/>
+  <text x="72" y="92" font-family="Microsoft YaHei, Arial, sans-serif" font-size="44" font-weight="700" fill="#17282F">用户路径：从素材到成片</text>
+  <text x="72" y="136" font-family="Microsoft YaHei, Arial, sans-serif" font-size="22" fill="#5C6B70">评审关注点：路径短、结果可见、每次生成独立不串素材</text>
+  <g font-family="Microsoft YaHei, Arial, sans-serif">
+    <g transform="translate(72 230)">
+      <rect width="210" height="170" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <circle cx="36" cy="38" r="18" fill="#FF6F61"/>
+      <text x="30" y="45" font-size="22" font-weight="700" fill="#FFFFFF">1</text>
+      <text x="28" y="88" font-size="25" font-weight="700" fill="#203039">上传素材</text>
+      <text x="28" y="124" font-size="18" fill="#53646B">视频 + BGM</text>
+      <text x="28" y="152" font-size="16" fill="#748388">本轮文件独立上传</text>
+    </g>
+    <path d="M310 315 L370 315" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M360 304 L374 315 L360 326" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(394 230)">
+      <rect width="210" height="170" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <circle cx="36" cy="38" r="18" fill="#FF6F61"/>
+      <text x="30" y="45" font-size="22" font-weight="700" fill="#FFFFFF">2</text>
+      <text x="28" y="88" font-size="25" font-weight="700" fill="#203039">选择模板</text>
+      <text x="28" y="124" font-size="18" fill="#53646B">反差 / 神颜 / 变装</text>
+      <text x="28" y="152" font-size="16" fill="#748388">对应垂类 Skill</text>
+    </g>
+    <path d="M632 315 L692 315" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M682 304 L696 315 L682 326" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(716 230)">
+      <rect width="210" height="170" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <circle cx="36" cy="38" r="18" fill="#FF6F61"/>
+      <text x="30" y="45" font-size="22" font-weight="700" fill="#FFFFFF">3</text>
+      <text x="28" y="88" font-size="25" font-weight="700" fill="#203039">一键生成</text>
+      <text x="28" y="124" font-size="18" fill="#53646B">新建独立项目</text>
+      <text x="28" y="152" font-size="16" fill="#748388">不复用历史素材</text>
+    </g>
+    <path d="M954 315 L1014 315" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <path d="M1004 304 L1018 315 L1004 326" fill="none" stroke="#A9B9BC" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(1038 230)">
+      <rect width="260" height="170" rx="10" fill="#FFFFFF" stroke="#CBDADB"/>
+      <circle cx="36" cy="38" r="18" fill="#FF6F61"/>
+      <text x="30" y="45" font-size="22" font-weight="700" fill="#FFFFFF">4</text>
+      <text x="28" y="88" font-size="25" font-weight="700" fill="#203039">播放 / 下载</text>
+      <text x="28" y="124" font-size="18" fill="#53646B">成片预览 + 历史版本</text>
+      <text x="28" y="152" font-size="16" fill="#748388">用于评审与现场展示</text>
+    </g>
+    <rect x="148" y="565" width="1144" height="132" rx="12" fill="#EAF2F2" stroke="#CBDADB"/>
+    <text x="190" y="614" font-size="26" font-weight="700" fill="#203039">Demo 展示原则</text>
+    <text x="190" y="658" font-size="21" fill="#314147">用户只需要理解：上传本轮素材 → 选择垂类模板 → Agent 自动剪辑 → 输出可播放成片。</text>
+  </g>
+</svg>

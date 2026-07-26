@@ -1,11 +1,19 @@
 from typing import Any
 
+from app.services.experience_knowledge import build_task_condition, query_experiences
 from app.services.knowledge_base import FRAME_SKILL_PATH
+from app.services.rag_architecture import retrieve_stage_rag_context
+from app.services.template_profile_catalog import template_profile_for
 from app.utils.file_utils import project_dir
 from app.utils.json_utils import read_json, write_json
 
 
-def retrieve_timeline_planner_context(project_id: str, style_template: str | None = None) -> dict[str, Any]:
+def retrieve_timeline_planner_context(
+    project_id: str,
+    style_template: str | None = None,
+    candidate_clips: list[dict[str, Any]] | None = None,
+    beats: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     project_path = project_dir(project_id)
     project_analysis = read_json(project_path / "frame_to_edit_analysis.json") or {}
     project_skill = project_analysis.get("learned_skill") or {}
@@ -15,9 +23,20 @@ def retrieve_timeline_planner_context(project_id: str, style_template: str | Non
 
     selected_frame_skills = _select_frame_skills(project_id, project_skill, kb_frame_skills)
     preferred_runs = _preferred_runs(harness_scores, harness_report)
-    constraints = _build_constraints(selected_frame_skills, preferred_runs)
+    template_knowledge = _retrieve_template_knowledge(style_template)
+    condition = build_task_condition(candidate_clips or [], beats or {}, "ffmpeg")
+    experience_knowledge = query_experiences(style_template, condition)
+    rag_context = retrieve_stage_rag_context(
+        project_id=project_id,
+        stage="candidate_selection",
+        style_template=style_template,
+        candidate_clips=candidate_clips or [],
+        beats=beats or {},
+        render_engine="ffmpeg",
+    )
+    constraints = _build_constraints(selected_frame_skills, preferred_runs, template_knowledge, experience_knowledge)
     context = {
-        "schema": "ai-fancut.timeline-planner-context.v1",
+        "schema": "ai-fancut.timeline-planner-context.v2",
         "project_id": project_id,
         "style_template": style_template,
         "sources": {
@@ -25,9 +44,14 @@ def retrieve_timeline_planner_context(project_id: str, style_template: str | Non
             "knowledge_base_frame_skills": len(kb_frame_skills),
             "harness_scores": len(harness_scores.get("scores", [])) if isinstance(harness_scores, dict) else 0,
             "harness_report": bool(harness_report),
+            "template_knowledge": bool(template_knowledge),
+            "experience_knowledge": experience_knowledge.get("evidence_count", 0),
         },
         "selected_frame_skills": selected_frame_skills,
         "preferred_runs": preferred_runs,
+        "template_knowledge": template_knowledge,
+        "experience_knowledge": experience_knowledge,
+        "rag_context": rag_context,
         "constraints": constraints,
     }
     write_json(project_path / "planner_context.json", context)
@@ -42,6 +66,8 @@ def apply_planner_context_to_style(reference_style: dict[str, Any], planner_cont
 
     style["planner_context"] = planner_context
     style["frame_skill_constraints"] = constraints
+    if planner_context.get("template_knowledge"):
+        style["retrieved_template_knowledge"] = planner_context["template_knowledge"]
 
     if constraints.get("opening_strategy") == "atmosphere_reveal":
         style["opening_pattern"] = style.get("opening_pattern") or "slow_reveal_hook"
@@ -133,13 +159,19 @@ def _preferred_runs(harness_scores: dict[str, Any], harness_report: dict[str, An
     return sorted(scored, key=lambda item: (bool(item.get("winner")), float(item.get("human_score") or 0)), reverse=True)[:4]
 
 
-def _build_constraints(frame_skills: list[dict[str, Any]], preferred_runs: list[dict[str, Any]]) -> dict[str, Any]:
+def _build_constraints(
+    frame_skills: list[dict[str, Any]],
+    preferred_runs: list[dict[str, Any]],
+    template_knowledge: dict[str, Any],
+    experience_knowledge: dict[str, Any],
+) -> dict[str, Any]:
     traits = _merge_traits(frame_skills)
     effect_mapping = _merge_effect_mapping(frame_skills)
     structure_rules = _merge_list(frame_skills, "structure_rules", 8)
     relation_rules = _merge_list(frame_skills, "frame_relation_rules", 8)
     avoid_rules = _merge_list(frame_skills, "avoid_rules", 8)
     preferred = preferred_runs[0] if preferred_runs else {}
+    experience_constraints = experience_knowledge.get("constraints") or {}
 
     low_sat_opening = bool(traits.get("low_saturation_opening"))
     micro_share = float(traits.get("same_shot_micro_progression_share") or 0)
@@ -156,9 +188,46 @@ def _build_constraints(frame_skills: list[dict[str, Any]], preferred_runs: list[
         "frame_relation_rules": relation_rules,
         "avoid_rules": avoid_rules,
         "preferred_style_template": preferred.get("style_template"),
-        "preferred_effects": preferred.get("effects", []),
-        "preferred_transitions": preferred.get("transitions", []),
+        "preferred_effects": _unique([*experience_constraints.get("preferred_effects", []), *preferred.get("effects", [])]),
+        "preferred_transitions": _unique([*experience_constraints.get("preferred_transitions", []), *preferred.get("transitions", [])]),
+        "experience_avoid_effects": experience_constraints.get("avoid_effects", []),
+        "experience_avoid_transitions": experience_constraints.get("avoid_transitions", []),
+        "experience_evidence_count": experience_knowledge.get("evidence_count", 0),
         "human_preference_strength": float(preferred.get("human_score") or 0) / 10 if preferred else 0,
+        "template_knowledge_version": template_knowledge.get("version"),
+        "template_structure": template_knowledge.get("timeline_structure", []),
+        "template_admission": template_knowledge.get("admission", {}),
+        "template_execution": template_knowledge.get("execution", {}),
+        "template_quality_checks": template_knowledge.get("quality_checks", {}),
+    }
+
+
+def _retrieve_template_knowledge(style_template: str | None) -> dict[str, Any]:
+    profile = template_profile_for(style_template)
+    if not profile:
+        return {}
+    spec = profile.get("style_spec_doc") or {}
+    part2 = profile.get("style_spec_part2") or {}
+    product_contract = profile.get("product_skill_contract") or {}
+    if not spec and not part2 and not product_contract:
+        return {}
+    return {
+        "scope": "template_knowledge_base",
+        "template_id": profile.get("template_id"),
+        "version": profile.get("knowledge_version"),
+        "source": spec.get("source"),
+        "material_sub_types": spec.get("material_sub_types", {}),
+        "admission": spec.get("admission", {}),
+        "timeline_structure": spec.get("timeline_structure", []),
+        "segment_rules": spec.get("segment_rules", {}),
+        "shot_length_distribution": spec.get("shot_length_distribution", {}),
+        "bgm_cut_density": spec.get("bgm_cut_density", {}),
+        "execution": spec.get("execution", {}),
+        "failure_cases": spec.get("failure_cases", []),
+        "fallback": spec.get("fallback", {}),
+        "quality_checks": spec.get("quality_checks", {}),
+        "part2": part2,
+        "product_contract": product_contract,
     }
 
 
@@ -218,3 +287,11 @@ def _shot_priority(closeup_share: float, center_share: float) -> list[str]:
         priority.append("center_or_near_center")
     priority.append("high_highlight_score")
     return priority
+
+
+def _unique(values: list[Any]) -> list[Any]:
+    result = []
+    for value in values:
+        if value not in result:
+            result.append(value)
+    return result[:8]
