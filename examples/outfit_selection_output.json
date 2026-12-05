@@ -1,0 +1,24 @@
+{
+  "input": "synthetic frame annotations",
+  "candidate_count": 3,
+  "groups": [
+    {
+      "action": "raise_hand",
+      "pose_similarity_proxy": 0.875,
+      "outfit_difference_proxy": 0.468,
+      "switch_candidate_score": 76.61,
+      "selected": [
+        {
+          "source": "stage-a.mp4",
+          "anchor_seconds": 1.4,
+          "outfit": "red jacket"
+        },
+        {
+          "source": "stage-b.mp4",
+          "anchor_seconds": 2.2,
+          "outfit": "blue jacket"
+        }
+      ]
+    }
+  ]
+}

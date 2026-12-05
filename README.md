@@ -4,6 +4,16 @@
 
 > 本项目不换脸、不重塑五官，也不会生成不存在的人脸。AI 仅参与素材分析和剪辑规划，视频画面始终来自用户上传的素材。
 
+## Project walkthrough / 项目快速预览
+
+[Watch the Fancut demo on YouTube](https://youtu.be/cJYF9RwYT1Y)
+
+Fancut is an independent video editing prototype. It turns editing rules into a timestamped plan, renders the plan with FFmpeg, and evaluates candidate edits. The three showcase workflows are contrast transitions, cut-to-beat close-ups, and stage outfit changes.
+
+[Read the English walkthrough and inspect a runnable outfit selection example](./examples/README.md). The example calls the repository's candidate selection code with synthetic frame annotations and shows why two shots are selected. It requires Python only.
+
+查看[舞台变装案例](./examples/README.md)，其中包含真实代码入口、可重放的结构化输入和生成结果。案例用合成标注展示选镜逻辑，可以先理解这个环节再启动完整应用。
+
 ## 核心能力
 
 - 素材管理：上传多段人物视频、BGM 和可选参考视频

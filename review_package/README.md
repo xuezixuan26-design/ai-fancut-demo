@@ -16,10 +16,9 @@ AI Fancut Demo 是一个面向饭圈/舞台视频的 AI 剪辑 Agent 原型。
 
 ## 2. 建议评审顺序
 
-1. 先看 `recording/` 中的 60-90 秒录屏。
-2. 再看 `sample_outputs/` 中的成片样例。
-3. 再看 `slides_assets/` 中的路径图、架构图、Skill/RAG 图。
-4. 如需现场体验，再运行本地 Demo 或访问临时分享链接。
+1. 先看[舞台变装选镜案例](../examples/README.md)，可直接重放合成标注并查看候选选择结果。
+2. 查看 [Agent 流程图](./slides_assets/03_agent_orchestration.svg)和 [Skill 结构图](./slides_assets/06_skill_structure.svg)。
+3. 如需用自有素材生成成片，按下文启动完整应用。可参考[录屏脚本](./docs/recording_script.md)走通演示流程。
 
 ## 3. 本地运行方式
 
